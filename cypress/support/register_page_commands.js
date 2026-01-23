@@ -62,7 +62,7 @@ Cypress.Commands.add('message', (message) => { //Validando mensagens
 })
 
 Cypress.Commands.add('btnEdit', () => { //Clicando no botão editar da conta criada
-    cy.xpath(locators_register.account.fn_xp_btn_edit('Conta alterada'))
+    cy.xpath(locators_register.account.fn_xp_btn_edit('Carteira'))
         .click()
 })
 

@@ -2,54 +2,59 @@
 
 import home_page_commands from '../support/home_page_commands'
 import register_page_commands from '../support/register_page_commands'
+import buildRout from '../support/buildRout'
 
 describe('Interface Level', () => {
 
-    beforeEach('Accessing the login screen',() => { //Acessando a tela de login
-        cy.acessHomePageLogin()
-        cy.intercept({
-            method: 'POST',
-            url: '/signin'
-            },
-            {id: 1000, nome: 'Usuário falso',token: 'Uma string muito grande que representa o token do usuário falso'}
-        ).as('signin')
+    after(() => { //Limpando os dados após os testes
+        cy.clearLocalStorage()
+    })
 
-        cy.intercept({
-            method: 'GET',
-            url: '/saldo',
-            },
-            [
-                {
-                    conta_id: 999,
-                    conta: 'Carteira',
-                    saldo: '100.00'
-                },
-                {
-                    conta_id: 9909,
-                    conta: 'Banco',
-                    saldo: '20000.00'
-                }
-            ]
-        ).as('saldo')
+    beforeEach('Accessing the login screen',() => { //Acessando a tela de login
+        buildRout()
+        cy.acessHomePageLogin()
         cy.LogandoApp()
-        cy.resetApp()
+        //cy.resetApp()
     })
     
-    it.only('Should create an account', () => { //Deve criar/inserir uma conta
+    it('Should create an account', () => { //Deve criar/inserir uma conta
+        cy.intercept({
+            method: "POST",
+            url: "/contas"
+        },
+            {id: 3, nome: 'Conta de teste', visivel: true, usuario_id: 1}
+        ).as('saveConta')
+
         cy.menuSettings()
         cy.accountOption()
-        cy.inputAccountName('Conta alterada')
+
+        cy.intercept({
+            method: "GET",
+            url: "/contas"
+        },
+        [
+            {id: 1, nome: 'Carteira', visivel: true, usuario_id: 1},
+            {id: 2, nome: 'Banco', visivel: true, usuario_id: 1},
+            {id: 3, nome: 'Conta de teste', visivel: true, usuario_id: 1},
+        ]).as('contaSave')
+
+        cy.inputAccountName('Conta de teste')
         cy.btnSaveAccount()
         cy.message('Conta inserida com sucesso!')
     })
 
     it('Should edit an account', () => { //Deve alterar/editar uma conta existente
+        cy.intercept({
+            method: "PUT",
+            url: "/contas/1"
+        },
+            {id: 1, nome: 'Conta alterada', visivel: true, usuario_id: 1},
+        ).as('contaPUT')
+
         cy.menuSettings()
         cy.accountOption()
-        cy.inputAccountName('Conta alterada')
-        cy.btnSaveAccount()
         cy.btnEdit()
-        cy.updateAccountName('Conta alterada para teste')
+        cy.updateAccountName('Conta alterada')
         cy.btnSaveAccount()
         cy.message('Conta atualizada com sucesso!')
     })    
