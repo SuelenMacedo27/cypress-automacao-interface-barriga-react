@@ -75,12 +75,126 @@ describe('Interface Level', () => {
         cy.message('Erro: Error: Request failed with status code 400')
     })
 
-   it.only('Should create a transaction', () => { //Deve criar/inserir uma movimentação, transação
+   it('Should create a transaction', () => { //Deve criar/inserir uma movimentação, transação
         cy.intercept({
             method: "POST",
             url: "/contas"
         },
             {id: 3, nome: 'Conta de teste', visivel: true, usuario_id: 1}
+        ).as('saveConta')
+        cy.menuSettings()
+        cy.accountOption()
+        cy.inputAccountName('Conta de teste')
+        cy.btnSaveAccount()
+        cy.message('Conta inserida com sucesso!')
+        cy.intercept({
+            method: 'POST',
+            url: '/transacoes',
+        },
+            {"id": 2419514,"descricao": "campo txt","envolvido": "campo xxx","observacao": null,"tipo": "REC","data_transacao": "2026-01-23T03:00:00.000Z","data_pagamento": "2026-01-23T03:00:00.000Z","valor": "232.00","status": false,"conta_id": 2580730,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null}        
+        ).as('postMovimentacao')   
+        cy.createMovement()
+        //cy.inputMovementDetails('teste 1', '100', 'Interessado teste')
+        //cy.selectAccount('Conta de teste')
+        cy.btnStatus()
+        cy.btnSaveMovement()
+        cy.message('Movimentação inserida com sucesso!') // 1° validação
+        cy.linesLength() // 2° validação
+   })
+
+   it('Should get balance', () => { //Deve validar o saldo
+        cy.intercept({
+            method: "POST",
+            url: "/contas"
+        },
+            {id: 3, nome: 'Conta de teste', visivel: true, usuario_id: 1}
+        ).as('saveConta')
+        cy.menuSettings()
+        cy.accountOption()
+        cy.intercept({
+            method: "GET",
+            url: "/contas"
+        },
+        [
+            {id: 1, nome: 'Carteira', visivel: true, usuario_id: 1},
+            {id: 2, nome: 'Banco', visivel: true, usuario_id: 1},
+            {id: 3, nome: 'Conta de teste', visivel: true, usuario_id: 1},
+        ]).as('contaSave')
+        //cy.inputAccountName('Carteira')
+        cy.btnSaveAccount()
+        cy.message('Conta inserida com sucesso!')
+
+        cy.intercept({
+            method: 'POST',
+            url: '/transacoes',
+        },
+            {"id": 2419514,"descricao": "campo txt","envolvido": "campo xxx","observacao": null,"tipo": "REC","data_transacao": "2026-01-23T03:00:00.000Z","data_pagamento": "2026-01-23T03:00:00.000Z","valor": "232.00","status": false,"conta_id": 2580730,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null}        
+        ).as('postMovimentacao')   
+        cy.createMovement()
+        //cy.inputMovementDetails('teste 1', '100', 'Interessado teste')
+        //cy.selectAccount('Carteira')
+        cy.btnStatus()
+        cy.btnSaveMovement()
+        cy.message('Movimentação inserida com sucesso!') // 1° validação
+        cy.linesLength() // 2° validação
+        cy.acessHome()
+        cy.getBalanceAccount('Carteira')
+   })
+
+   it('Should remove a transaction', () => { //Deve remover uma movimentação
+        cy.intercept({
+            method: "POST",
+            url: "/contas"
+        },
+            {id: 3, nome: 'Conta de teste', visivel: true, usuario_id: 1}
+        ).as('saveConta')
+        cy.menuSettings()
+        cy.accountOption()
+        cy.intercept({
+            method: "GET",
+            url: "/contas"
+        },
+        [
+            {id: 1, nome: 'Carteira', visivel: true, usuario_id: 1},
+            {id: 2, nome: 'Banco', visivel: true, usuario_id: 1},
+            {id: 3, nome: 'Conta de teste', visivel: true, usuario_id: 1},
+        ]).as('contaSave')
+        //cy.inputAccountName('Carteira')
+        cy.btnSaveAccount()
+        cy.message('Conta inserida com sucesso!')
+        cy.intercept({
+            method: 'POST',
+            url: '/transacoes',
+        },
+            {"id": 2419514,"descricao": "campo txt","envolvido": "campo xxx","observacao": null,"tipo": "REC","data_transacao": "2026-01-23T03:00:00.000Z","data_pagamento": "2026-01-23T03:00:00.000Z","valor": "232.00","status": false,"conta_id": 2580730,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null}        
+        ).as('postMovimentacao')   
+        cy.createMovement()
+        //cy.inputMovementDetails('teste 1', '100', 'Interessado teste')
+        //cy.selectAccount('Carteira')
+        cy.btnStatus()
+        cy.btnSaveMovement()
+        cy.message('Movimentação inserida com sucesso!') // 1° validação
+        cy.linesLength() // 2° validação 
+        cy.acessHome()
+        cy.acessExtract()
+        cy.intercept({
+            method: 'DELETE',
+            url: '/transacoes/**'
+        },
+        {
+            statusCode: 204,
+            body: {}
+        }).as('deleteMovimentacao')
+        cy.removeMovement('campo txt')
+        cy.message('Movimentação removida com sucesso!')
+    })
+
+    it('Should validate data send to create an account', () => { //Deve validar campo nome para não aceitar valor vazio
+        cy.intercept({
+            method: "POST",
+            url: "/contas"
+        },
+            {id: 3, nome: 'Conta de teste', visivel: true, usuario_id: 1},
         ).as('saveConta')
 
         cy.menuSettings()
@@ -96,59 +210,28 @@ describe('Interface Level', () => {
             {id: 3, nome: 'Conta de teste', visivel: true, usuario_id: 1},
         ]).as('contaSave')
 
-        cy.inputAccountName('Conta de teste')
+        cy.inputAccountName('{CONTROL}')
         cy.btnSaveAccount()
+        //cy.wait('@saveConta').then(res => console.log(res)) //Visualizando os dados enviados na criação da conta
+        cy.wait('@saveConta').its('request.body.nome').should('not.be.empty') //Validação do campo nome para não aceitar valor vazio
         cy.message('Conta inserida com sucesso!')
+    })
 
+    it.only('Should test colors', () => { //Deve testar as cores
         cy.intercept({
-            method: 'POST',
-            url: '/transacoes',
-        },
-            {"id": 2419514,"descricao": "campo txt","envolvido": "campo xxx","observacao": null,"tipo": "REC","data_transacao": "2026-01-23T03:00:00.000Z","data_pagamento": "2026-01-23T03:00:00.000Z","valor": "232.00","status": false,"conta_id": 2580730,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null}        
-        ).as('postMovimentacao')   
-
-        cy.createMovement()
-        cy.inputMovementDetails('teste 1', '100', 'Interessado teste')
-        cy.selectAccount('Conta de teste')
-        cy.btnStatus()
-        cy.btnSaveMovement()
-        cy.message('Movimentação inserida com sucesso!') // 1° validação
-        cy.linesLength() // 2° validação
-   })
-
-   it('Should get balance', () => { //Deve validar o saldo
-        cy.menuSettings()
-        cy.accountOption()
-        cy.inputAccountName('Conta alterada')
-        cy.btnSaveAccount()
-        cy.message('Conta inserida com sucesso!')
-        cy.createMovement()
-        cy.inputMovementDetails('teste 1', '100', 'Interessado teste')
-        cy.selectAccount('Conta alterada')
-        cy.btnStatus()
-        cy.btnSaveMovement()
-        cy.message('Movimentação inserida com sucesso!') // 1° validação
-        cy.linesLength() // 2° validação
-        cy.acessHome()
-        cy.getBalanceAccount('Conta alterada')
-   })
-
-   it('Should remove a transaction', () => { //Deve remover uma movimentação
-        cy.menuSettings()
-        cy.accountOption()
-        cy.inputAccountName('Conta alterada')
-        cy.btnSaveAccount()
-        cy.message('Conta inserida com sucesso!')
-        cy.createMovement()
-        cy.inputMovementDetails('teste 1', '100', 'Interessado teste')
-        cy.selectAccount('Conta alterada')
-        cy.btnStatus()
-        cy.btnSaveMovement()
-        cy.message('Movimentação inserida com sucesso!') // 1° validação
-        cy.linesLength() // 2° validação 
+        method: "GET",
+        url: '/extrato/**'
+    },
+        [
+            {"conta": "Conta para movimentacoes","id": 2419113,"descricao": "Receita paga","envolvido": "AAA","observacao": null,"tipo": "REC","data_transacao": "2026-01-21T03:00:00.000Z","data_pagamento": "2026-01-21T03:00:00.000Z","valor": "-1500.00","status": true,"conta_id": 2580732,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null},
+            {"conta": "Conta com movimentacao","id": 2419114,"descricao": "Receita pendente","envolvido": "BBB","observacao": null,"tipo": "REC","data_transacao": "2026-01-21T03:00:00.000Z","data_pagamento": "2026-01-21T03:00:00.000Z","valor": "-1500.00","status": false,"conta_id": 2580733,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null},
+            {"conta": "Conta para saldo","id": 2419115,"descricao": "Despesa paga","envolvido": "CCC","observacao": null,"tipo": "DESP","data_transacao": "2026-01-21T03:00:00.000Z","data_pagamento": "2026-01-21T03:00:00.000Z","valor": "3500.00","status": true,"conta_id": 2580734,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null},
+            {"conta": "Conta para saldo","id": 2419116,"descricao": "Despesa pendente","envolvido": "DDD","observacao": null,"tipo": "DESP","data_transacao": "2026-01-21T03:00:00.000Z","data_pagamento": "2026-01-21T03:00:00.000Z","valor": "-1000.00","status": false,"conta_id": 2580734,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null},
+        ]
+    ).as('extrato')
         cy.acessHome()
         cy.acessExtract()
-        cy.removeMovement('teste 1')
-        cy.message('Movimentação removida com sucesso!')
+        cy.validateColors() //Validando as cores das movimentações no extrato  
     })
 })
+

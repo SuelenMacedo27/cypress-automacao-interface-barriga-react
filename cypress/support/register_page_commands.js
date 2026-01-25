@@ -26,7 +26,8 @@ const locators_register = {
     },
     extract: {
         linesLength: '.list-group > li',
-        fn_xp_remove_element: conta => `//span[contains(., '${conta}')]/../..//i[@class='far fa-trash-alt']`
+        fn_xp_remove_element: conta => `//span[contains(., '${conta}')]/../..//i[@class='far fa-trash-alt']`,
+        fn_xp_line: desc => `//span[contains(., '${desc}')]/../../../..`
     },
     balance:{
         fn_xp_balance_account: nome => `//td[contains(., '${nome}')]/../td[2]` // Função para buscar o saldo da conta pelo nome
@@ -119,4 +120,15 @@ Cypress.Commands.add('acessExtract', () => { //Acessando a tela de extrato
 
 Cypress.Commands.add('removeMovement', (conta) => { //Removendo uma movimentação
     cy.xpath(locators_register.extract.fn_xp_remove_element(conta)).click()
+})
+
+Cypress.Commands.add('validateColors', () => { //Validando as cores das movimentações no extrato
+        cy.xpath(locators_register.extract.fn_xp_line('Receita paga'))
+            .should('have.class', 'receitaPaga') //Validação da cor verde claro para receitas pagas
+        cy.xpath(locators_register.extract.fn_xp_line('Receita pendente'))
+            .should('have.class', 'receitaPendente') //Validação da cor verde escuro para receitas pendentes
+        cy.xpath(locators_register.extract.fn_xp_line('Despesa paga'))
+            .should('have.class', 'despesaPaga') //Validação da cor vermelho claro para despesas pagas
+        cy.xpath(locators_register.extract.fn_xp_line('Despesa pendente'))
+            .should('have.class', 'despesaPendente') //Validação da cor vermelho escuro para despesas pendentes
 })
