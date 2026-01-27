@@ -16,6 +16,10 @@ describe('Interface Level', () => {
         cy.LogandoApp()
         //cy.resetApp()
     })
+
+    it('Should test the responsiveness', () => { //Deve testar a responsividade
+        cy.validateResponsive()
+    })
     
     it('Should create an account', () => { //Deve criar/inserir uma conta
         cy.intercept({
@@ -217,21 +221,23 @@ describe('Interface Level', () => {
         cy.message('Conta inserida com sucesso!')
     })
 
-    it.only('Should test colors', () => { //Deve testar as cores
+    it('Should test colors', () => { //Deve testar as cores
         cy.intercept({
         method: "GET",
         url: '/extrato/**'
-    },
+        },
         [
             {"conta": "Conta para movimentacoes","id": 2419113,"descricao": "Receita paga","envolvido": "AAA","observacao": null,"tipo": "REC","data_transacao": "2026-01-21T03:00:00.000Z","data_pagamento": "2026-01-21T03:00:00.000Z","valor": "-1500.00","status": true,"conta_id": 2580732,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null},
             {"conta": "Conta com movimentacao","id": 2419114,"descricao": "Receita pendente","envolvido": "BBB","observacao": null,"tipo": "REC","data_transacao": "2026-01-21T03:00:00.000Z","data_pagamento": "2026-01-21T03:00:00.000Z","valor": "-1500.00","status": false,"conta_id": 2580733,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null},
             {"conta": "Conta para saldo","id": 2419115,"descricao": "Despesa paga","envolvido": "CCC","observacao": null,"tipo": "DESP","data_transacao": "2026-01-21T03:00:00.000Z","data_pagamento": "2026-01-21T03:00:00.000Z","valor": "3500.00","status": true,"conta_id": 2580734,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null},
             {"conta": "Conta para saldo","id": 2419116,"descricao": "Despesa pendente","envolvido": "DDD","observacao": null,"tipo": "DESP","data_transacao": "2026-01-21T03:00:00.000Z","data_pagamento": "2026-01-21T03:00:00.000Z","valor": "-1000.00","status": false,"conta_id": 2580734,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null},
         ]
-    ).as('extrato')
+        ).as('extrato')
         cy.acessHome()
         cy.acessExtract()
         cy.validateColors() //Validando as cores das movimentações no extrato  
     })
+
+    
 })
 

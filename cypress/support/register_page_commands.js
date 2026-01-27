@@ -123,12 +123,33 @@ Cypress.Commands.add('removeMovement', (conta) => { //Removendo uma movimentaç�
 })
 
 Cypress.Commands.add('validateColors', () => { //Validando as cores das movimentações no extrato
-        cy.xpath(locators_register.extract.fn_xp_line('Receita paga'))
-            .should('have.class', 'receitaPaga') //Validação da cor verde claro para receitas pagas
-        cy.xpath(locators_register.extract.fn_xp_line('Receita pendente'))
-            .should('have.class', 'receitaPendente') //Validação da cor verde escuro para receitas pendentes
-        cy.xpath(locators_register.extract.fn_xp_line('Despesa paga'))
-            .should('have.class', 'despesaPaga') //Validação da cor vermelho claro para despesas pagas
-        cy.xpath(locators_register.extract.fn_xp_line('Despesa pendente'))
-            .should('have.class', 'despesaPendente') //Validação da cor vermelho escuro para despesas pendentes
+    cy.xpath(locators_register.extract.fn_xp_line('Receita paga'))
+        .should('have.class', 'receitaPaga') //Validação da cor verde claro para receitas pagas
+    cy.xpath(locators_register.extract.fn_xp_line('Receita pendente'))
+        .should('have.class', 'receitaPendente') //Validação da cor verde escuro para receitas pendentes
+    cy.xpath(locators_register.extract.fn_xp_line('Despesa paga'))
+        .should('have.class', 'despesaPaga') //Validação da cor vermelho claro para despesas pagas
+    cy.xpath(locators_register.extract.fn_xp_line('Despesa pendente'))
+        .should('have.class', 'despesaPendente') //Validação da cor vermelho escuro para despesas pendentes
+})
+
+Cypress.Commands.add('validateResponsive', () => { //Validando a responsividade
+    cy.get('[data-test=menu-home]')
+        .should('exist')
+        .and('be.visible')
+    cy.viewport(500, 700) //Alterando o tamanho da tela para um dispositivo móvel
+
+    cy.get('[data-test=menu-home]')
+        .should('exist')
+        .and('be.not.visible')
+    cy.viewport('iphone-5') //Alterando o tamanho da tela para o tamanho do iPhone 5
+
+    cy.get('[data-test=menu-home]')
+        .should('exist')
+        .and('be.not.visible')
+    cy.viewport('ipad-2') //Alterando o tamanho da tela para o tamanho do iPad 2
+
+    cy.get('[data-test=menu-home]')
+        .should('exist')
+        .and('be.visible')
 })

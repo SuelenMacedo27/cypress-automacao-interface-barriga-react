@@ -47,7 +47,6 @@ const buildRout = () => {
             {"conta": "Conta para alterar","id": 2419514,"descricao": "campo txt","envolvido": "campo xxx","observacao": null,"tipo": "REC","data_transacao": "2026-01-23T03:00:00.000Z","data_pagamento": "2026-01-23T03:00:00.000Z","valor": "232.00","status": false,"conta_id": 2580730,"usuario_id": 67261,"transferencia_id": null,"parcelamento_id": null}
         ]
     ).as('extrato')
-
 }
 
 export default buildRout
